@@ -22,6 +22,7 @@ use datafusion::common::{config_field, config_namespace, extensions_options};
 use datafusion::config::ConfigExtension;
 use datafusion::prelude::SessionConfig;
 use iceberg::arrow::{ArrowReaderOptions, ParquetReadOptions};
+use iceberg::cache::ParquetMetadataCacheRef;
 
 extensions_options! {
     /// Session options for Iceberg tables, under `iceberg.<group>.<option>`.
@@ -137,6 +138,24 @@ impl IcebergDataFusionConfig {
             Some(v) => v,
             None => &DEFAULT,
         }
+    }
+}
+
+/// Session extension that serves Parquet footers, page indexes and bloom filters
+/// of every Iceberg scan from one shared cache.
+#[derive(Debug, Clone)]
+pub struct IcebergParquetMetadataCache(ParquetMetadataCacheRef);
+
+impl IcebergParquetMetadataCache {
+    /// Wraps `cache` for [`SessionConfig::with_extension`].
+    pub fn new(cache: ParquetMetadataCacheRef) -> Self {
+        Self(cache)
+    }
+
+    pub(crate) fn from_session(
+        config: &SessionConfig,
+    ) -> Option<ParquetMetadataCacheRef> {
+        config.get_extension::<Self>().map(|cache| cache.0.clone())
     }
 }
 

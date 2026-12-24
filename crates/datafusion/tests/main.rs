@@ -24,6 +24,7 @@ mod insert_into;
 mod limit_pushdown;
 mod metadata_tables;
 mod page_index;
+mod parquet_metadata_cache;
 #[cfg(feature = "proto")]
 mod physical_codec;
 mod plan_nodes;

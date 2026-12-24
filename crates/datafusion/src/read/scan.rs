@@ -23,7 +23,7 @@ use std::sync::Arc;
 use super::EagerFileScanTaskProvider;
 use super::file_scan_task_provider::{FileScanTaskProvider, FileScanTaskProviderContext};
 use super::statistics::{apply_snapshot_ndvs, snapshot_ndvs};
-use crate::config::arrow_reader_options;
+use crate::config::{IcebergParquetMetadataCache, arrow_reader_options};
 use crate::{from_datafusion_error, to_datafusion_error};
 use iceberg::spec::TableMetadata;
 
@@ -102,6 +102,10 @@ impl IcebergDataSource {
         reader: ArrowReaderBuilder,
         file_scan_task_provider: Arc<dyn FileScanTaskProvider>,
     ) -> IcebergDataSourceBuilder {
+        let reader = match IcebergParquetMetadataCache::from_session(config) {
+            Some(cache) => reader.with_metadata_cache(Some(cache)),
+            None => reader,
+        };
         IcebergDataSourceBuilder {
             schema,
             file_io,
