@@ -133,7 +133,7 @@ Library code returns `datafusion::error::Result`. Convert iceberg errors with `t
 
 ## Dependencies
 
-- **iceberg-rust:** `iceberg` and `iceberg-catalog-rest` are git dependencies on `apache/iceberg-rust`, pinned to the same `rev` in the root `Cargo.toml`. The writers, partition splitting, table properties, encryption, and metadata tables all come from there. A missing API usually has to land upstream first; then bump both `rev`s together.
+- **iceberg-rust:** `iceberg` and `iceberg-catalog-rest` are git dependencies on the `cryptio/main` branch of `cryptioco/iceberg-rust`, a fork of `apache/iceberg-rust`, pinned to the same `rev` in the root `Cargo.toml`. The writers, partition splitting, table properties, encryption, and metadata tables all come from there. A missing API has to land upstream or in the fork first; then bump both `rev`s together.
 - **Arrow/Parquet version:** DataFusion, iceberg-rust, and `crates/datafusion`'s direct `parquet` dependency must all resolve to one Arrow/Parquet version (currently 60.x). For that reason Dependabot skips semver-major `datafusion*`/`parquet` bumps. Do those upgrades manually, together with a compatible iceberg-rust `rev`. Float filter pushdown copies DataFusion's NaN rules, which apache/datafusion#26091 may change; `float_predicate_pushdown.slt` checks them, and the TODO on `float_comparison` says what to update.
 
 ## Conventions
